@@ -1,0 +1,393 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Fraas-Krejcirik-Pinchover (2010) Heat Kernel Equivalence Conjecture Is False, Even for Equal Spectra},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[The heat kernel equivalence conjecture is false]{The Fraas--Krej\v ci\v r\'ik--Pinchover (2010) Heat Kernel Equivalence Conjecture Is False, Even for Equal Spectra}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35K08; Secondary 35J10, 47D08, 35B40}
+\keywords{heat kernel, Schr\"odinger operator, compactly supported perturbation, equivalence of heat kernels, subcritical operator, strong ratio limit property}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25770132}{December 29, 2026, 22:15 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/TPFLC.KSDZL}{mathpreprints.org/TPFLC.KSDZL}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Fraas, Krej\v ci\v r\'ik and Pinchover (2010) conjectured that two subcritical operators that agree outside a compact set have equivalent heat kernels, which means that the quotient of the two kernels stays between two positive constants. We show that this is false for Schr\"odinger operators on $\mathbb R^d$, for every $d\ge1$, even if both operators have the spectrum $[0,\infty)$.
+We construct one smooth radial potential $V$ with $0\le V\le1$ and $V(x)\to0$ as $|x|\to\infty$ such that adding any nonzero compactly supported continuous potential $W$ of one sign changes the heat kernel of $-\Delta+V$ by an unbounded factor along a sequence of times $t_n\to\infty$. For every $W\ge0$, and for small multiples of every $W\le0$, the operators $-\Delta+V$ and $-\Delta+V+W$ are both subcritical with spectrum $[0,\infty)$.
+So the later forms of the conjecture by Pinchover and by Ganguly and Pinchover, where the generalized principal eigenvalues are equal and the principal parts coincide, are false as well, and the doubling condition in the positive result of Ganguly and Pinchover cannot be removed.
+The factor can be larger than any subexponential function of time that is prescribed before $V$ is chosen. This is optimal if both spectra start at the same point.
+A variant of the construction gives smooth potentials with values in $[0,1]$ for which the ratio of the heat kernel at two diagonal points does not converge as $t\to\infty$.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/TPFLC.KSDZL}{mathpreprints.org/TPFLC.KSDZL} and \href{https://github.com/david44hello/paper_heat_kernels_compact_perturbations/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-29, 22:15 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25770132}{doi:10.5281/zenodo.25770132} (latest \href{https://doi.org/10.5281/zenodo.25770131}{25770131}) \textperiodcentered{} \href{https://github.com/david44hello/paper_heat_kernels_compact_perturbations/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_heat_kernels_compact_perturbations/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+Change a potential only inside a bounded region. If the operators before and after the change are both subcritical and their spectra start at the same point, one expects that the long-time heat flow changes by at most a constant factor. This paper shows that the expectation is wrong for Schr\"odinger operators on $\R^d$, in every dimension.
+
+For a bounded continuous function $U:\R^d\to\R$ let $H_U=-\Delta+U$ on $L^2(\R^d)$, let
+$\lambda(U)=\inf\sigma(H_U)$ be the bottom of its spectrum $\sigma(H_U)$, and let $k_U(x,y,t)$ be the heat kernel, that is, the integral kernel of
+$e^{-tH_U}$. It is continuous and positive. If $\lambda(U)\ge0$, the operator $H_U$ is called
+subcritical if $\int_0^\infty k_U(x,y,t)\,dt<\infty$ for $x\ne y$, and critical otherwise. Two heat kernels are called
+equivalent if their quotient lies between two positive constants for all $x,y\in\R^d$ and $t>0$.
+
+Fraas, Krej\v ci\v r\'ik and Pinchover \cite[Conjecture 3]{FKP} conjectured that two subcritical operators
+that agree outside a compact set have equivalent heat kernels. Pinchover \cite[Conjecture 9.2]{P} adds the assumption
+that both generalized principal eigenvalues are zero. Ganguly and Pinchover \cite[Conjecture 1.1]{GP} assume
+that they are equal and that the operators have the same principal part. For
+$H_U$ this eigenvalue is $\lambda(U)$. Some assumption of this kind is needed. For example, let $U'=1$ and $U=1-W$ with $0\le W\in C_c^\infty(\R^d)$ such that
+$0<\lambda(U)<1$. Such a $W$ exists in every dimension, for example a suitable multiple of any nonzero $W\ge0$ in $C_c^\infty(\R^d)$. Then $H_U$ and $H_{U'}$ are subcritical, because $\lambda(U)>0$ and $\lambda(U')=1$, but by Lemma~\ref{gap}(2) their heat kernels are not equivalent.
+So the question is whether the kernels are equivalent when the spectra start at the same point. Our examples satisfy all the assumptions above, see Table~\ref{tab}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.47\textwidth}p{0.17\textwidth}@{}}
+\toprule
+Source & Statement or question for two subcritical operators that agree outside a compact set & Here, for $-\Delta+V$ on $\R^d$, $d\ge1$\\
+\midrule
+Fraas, Krej\v ci\v r\'ik, Pinchover \cite[Conjecture 3]{FKP} & The heat kernels are equivalent. & false\\\addlinespace
+Pinchover \cite[Conjecture 9.2]{P} & The same, if both generalized principal eigenvalues are zero. & false\\\addlinespace
+Ganguly, Pinchover \cite[Conjecture 1.1]{GP} & The same, if these eigenvalues are equal and the principal parts coincide. & false\\\addlinespace
+Ganguly, Pinchover \cite[Section 7.3, Question (1)]{GP} & Is the doubling condition \eqref{doubling} superfluous in their Theorem 2.5, which proves the equivalence for symmetric operators and small perturbations with compact support? & no\\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\caption{The conjectures and the question that Corollary~\ref{cor} answers.}\label{tab}
+\end{table}
+
+\begin{theorem}\label{main}
+Let $d\ge1$ and let $\omega:(0,\infty)\to(0,\infty)$ satisfy $\omega(t)\to0$ as $t\to\infty$. There
+are a radial function $V\in C^\infty(\R^d)$ with $0\le V\le1$, which tends to zero at infinity
+together with all its derivatives and is not identically zero, and times $t_n\to\infty$ with the
+following property. Let $W\not\equiv0$ be continuous with compact support and let $R>0$. Then there is
+$n_0=n_0(W,R)$ such that for all $n\ge n_0$ and all $|x|,|y|\le R$,
+\begin{align}
+ k_{V+W}(x,y,t_n)&\le e^{-\omega(t_n)t_n}\,k_V(x,y,t_n)\qquad\text{if }W\ge0,\label{plus}\\
+ k_V(x,y,t_n)&\le e^{-\omega(t_n)t_n}\,k_{V+W}(x,y,t_n)\qquad\text{if }W\le0.\label{minus}
+\end{align}
+\end{theorem}
+
+The potential $V$ does not depend on $W$. The factor $e^{\omega(t)t}$ beats every prescribed
+subexponential function: if $f\ge1$ and $t^{-1}\log f(t)\to0$ as $t\to\infty$, then
+$\omega(t)=t^{-1}\log f(t)+(1+t)^{-1/2}$ is admissible, and $e^{\omega(t)t}/f(t)=e^{t(1+t)^{-1/2}}\to\infty$. We have $\sigma(H_V)=[0,\infty)$, because $V\ge0$ and $V$
+tends to zero. The operator $H_V$ is subcritical. For $d\ge3$ this follows from $k_V\le k_0$, and
+for $d\le2$ from the fact that a critical operator becomes subcritical when a nonzero nonnegative
+potential is added \cite[Section 8]{P}, \cite{P89}. If $W\ge0$ then the same holds for $H_{V+W}$. If $W\le0$ then $H_{V+\eps W}$ is
+subcritical for all small $\eps>0$ \cite[Theorem 2.13 and Remark 2.1]{P}, \cite{P89}, and its spectrum is $[0,\infty)$ as well.
+
+Here is a short proof that these operators are subcritical. For a critical operator every positive supersolution is a solution \cite[Section 1]{P}.
+The constant $1$ satisfies $H_V1=V\ge0$ with $V\not\equiv0$, so $H_V$ is not critical. The same holds for $H_{V+W}$ if $W\ge0$. For $W\le0$ let
+$G_V(x,y)=\int_0^\infty k_V(x,y,t)\,dt$, take $\phi\in C_c^\infty(\R^d)$ with $\phi\ge|W|$, and put $u(x)=\int G_V(x,y)\phi(y)\,dy>0$. Then
+\[
+ H_{V+\eps W}u=\phi+\eps Wu\ge\phi\,\bigl(1-\eps\sup\nolimits_{\operatorname{supp}W}u\bigr),
+\]
+and for small $\eps>0$ the right side is nonnegative and not identically zero. So $u$ is a positive supersolution of $H_{V+\eps W}$ that is not a
+solution. By the Allegretto--Piepenbrink theorem \cite[Section 2]{P} we have $\lambda(V+\eps W)\ge0$, and so $H_{V+\eps W}$ is subcritical.
+
+\begin{corollary}\label{cor}
+The conjecture is false in all three forms of Table~\ref{tab} for Schr\"odinger operators on $\R^d$, for every $d\ge1$. More precisely, let $V$ be as in
+Theorem~\ref{main} with $\omega(t)=(1+t)^{-1/2}$, and let $W\in C_c^\infty(\R^d)$ be nonzero with $W\ge0$ or $W\le0$. Then $H_{V+\eps W}$ is
+subcritical with $\lambda(V+\eps W)=0$ for all $\eps$ in an open interval around zero, but $k_{V+\eps W}$ is not
+equivalent to $k_V$ for any $\eps\ne0$.
+\end{corollary}
+
+This also answers Problem 742 of the collection \cite{AIM}, which asks for the equivalence when the coefficients are smooth, the principal parts coincide and both eigenvalues are zero.
+
+Suppose that there are a point $x_0$ and a constant $C$ with
+\begin{equation}\label{doubling}
+ k_V(x_0,x_0,t/2)\le C\,k_V(x_0,x_0,t)\qquad\text{for all large }t .
+\end{equation}
+Ganguly and Pinchover \cite[Theorem 2.5]{GP} consider symmetric subcritical operators under regularity assumptions that hold for $H_V$, and bounded
+potentials $W$ with compact support. Under the condition \eqref{doubling} they prove that $k_{V+\eps W}$ is equivalent to $k_V$ for all small $|\eps|$, and for all $\eps>0$ if
+$W\ge0$. (They write the perturbed operator with the opposite sign, as $H_V-\eps W$.)
+They ask whether \eqref{doubling} can be omitted \cite[Section 7.3, Question (1)]{GP}. By the corollary it cannot,
+and their theorem implies that \eqref{doubling} fails for this $V$ at every point $x_0$. Section~\ref{sec:proof} ends with a direct proof of
+this failure.
+
+The rate in Theorem~\ref{main} is optimal. Whenever $\lambda(V)=\lambda(V+W)=0$, both $t^{-1}\log k_V(x,y,t)$ and
+$t^{-1}\log k_{V+W}(x,y,t)$ tend to zero as $t\to\infty$ \cite[Corollary 6.1]{P}. So neither the quotient of the kernels nor its inverse
+can decay exponentially along any sequence of times.
+
+The second result concerns the ratio of the kernel at different points. Davies \cite{Da} conjectured for
+the Laplace--Beltrami operator of a Riemannian manifold that $k(x,y,t)/k(x_0,x_0,t)$ converges to a
+positive limit as $t\to\infty$. Pinchover \cite[Conjecture 7.1]{P} states this for general elliptic operators.
+Kozma \cite{K} gave a counterexample on a weighted graph, and Li \cite{Li} recently gave one on a complete
+surface with two ends. Li's proof passes through a radial operator that is unitarily equivalent to a Schr\"odinger operator on the
+line with a bounded potential \cite[(11), (16)]{Li}, and it shows that the ratio of its kernel at two diagonal points does not converge
+\cite[Section 5, last display on p.~9]{Li}. So the failure for bounded smooth potentials on the line is already contained in Li's work. The
+potential there can take negative values. The next theorem gives an example with $0\le V\le1$ and a short spectral proof. Let $e_1$ be the
+first unit vector.
+
+\begin{theorem}\label{davies}
+For every $d\ge1$ there is $V\in C^\infty(\R^d)$ with $0\le V\le1$ and all derivatives bounded, such that
+$H_V$ is subcritical, $\sigma(H_V)=[0,\infty)$ and
+\[
+ \limsup_{t\to\infty}\frac{k_V(e_1,e_1,t)}{k_V(-e_1,-e_1,t)}\ge e^2,\qquad
+ \liminf_{t\to\infty}\frac{k_V(e_1,e_1,t)}{k_V(-e_1,-e_1,t)}\le e^{-2}.
+\]
+For $d=1$ one can take $V(x)\to0$ as $|x|\to\infty$.
+\end{theorem}
+
+For $d\ge2$ our potential depends on $x_1$ only, so it does not decay in the other directions. For
+symmetric operators the ratio limit exists if the positive solutions of $H_Vh=\lambda(V)h$ are unique up to a
+constant factor \cite[Remark 7.3]{P}. For the potentials of Theorem~\ref{davies} they are not unique. For $d=1$ let $h''=Vh$ with
+$h(0)=1$ and $h'(0)=0$. Then $h$ grows at least linearly at both ends, since $V\ge0$ and $V=1$ near zero. So
+$s(x)=\int_0^xh^{-2}$ has finite limits $s_\pm$ at $\pm\infty$, and $h\,(s-s_-)$ and $h\,(s_+-s)$ are two independent positive solutions.
+For $d\ge2$ extend them constantly in the other variables.
+
+\subsection*{Idea of the proof}
+The potential $V$ has infinitely many wells. They are very wide, and each is shallower than the one before and much farther out. So $V$ is the limit of potentials $V_n$ that have only the first $n$ wells and are equal to a small constant $\eps_n>0$ outside a compact set.
+
+\emph{One stage.} The $n$-th well is so wide that the bottom $\lambda(V_n)$ of the spectrum lies below $\eps_n$. So it is an isolated eigenvalue, and $k_{V_n}(x,y,t)$ behaves like $e^{-\lambda(V_n)t}\varphi_n(x)\varphi_n(y)$ for large $t$, where $\varphi_n>0$ is the ground state. A compact perturbation of one sign moves the bottom of the spectrum strictly, up or down, by some $\gamma>0$ (Lemma~\ref{gap}). This $\gamma$ may be extremely small, but for the fixed potential $V_n$ the quotient of the two kernels tends to zero exponentially. So it is very small at some time $t_n$.
+
+\emph{The next stage does not spoil this.} Up to time $t_n$ the heat kernel near the origin hardly feels a change of the potential far away, at a distance that depends on $t_n$ and $V_n$ (Lemma~\ref{local}). So we fix $t_n$ first and put the next well so far out that the inequality at time $t_n$ survives up to a factor two, for all later stages together. The new well makes the bottom of the spectrum smaller. In the limit it is zero for $H_V$ and, if $W\ge0$, also for $H_{V+W}$, but the quotient is still small at each $t_n$.
+
+\emph{One potential for all $W$.} Every nonzero $W\ge0$ lies above some function of a fixed countable family of bumps, and stage $n$ takes care of the first $n$ of them. The kernels are monotone in the potential, and this gives the theorem for all $W$ of one sign.
+
+\emph{The ratio at two points.} For Theorem~\ref{davies} the wells lie alternately on the right and on the left. The ground state $\varphi_n$ is larger on the side of the last well, so the ratio of the kernel at the points $e_1$ and $-e_1$ is large at the times $t_n$ with odd $n$ and small at those with even $n$.
+
+Preserving a kernel at earlier times by moving later changes far away is also used by Kozma \cite{K}, by Li \cite{Li}, and by Jin \cite{J}, who compares a critical with a subcritical operator on the line.
+
+\section{Two lemmas}
+If $U\le U'$ then $k_{U'}\le k_U$. We write $p=k_0$ for the kernel of $e^{t\Delta}$.
+
+\begin{lemma}\label{local}
+Let $U,U'\ge0$ be bounded and continuous with $|U-U'|\le1$ and $U=U'$ in the ball $B(0,\varrho)$. If
+$|x|,|y|\le R<\varrho$ then
+\[
+ |k_U(x,y,t)-k_{U'}(x,y,t)|\le\frac{d\,t^2}{2(\varrho-R)^2}\,p(x,y,t).
+\]
+\end{lemma}
+\begin{proof}
+By Duhamel's formula and $k_U,k_{U'}\le p$ the left side is at most
+\[
+ \int_0^t\int_{|z|\ge\varrho}p(x,z,s)\,p(z,y,t-s)\,dz\,ds .
+\]
+As a function of $z$, the integrand is $p(x,y,t)$ times the density of a normal distribution with mean
+$m=((t-s)x+sy)/t$ and covariance matrix $\frac{2s(t-s)}tI$. Here $|m|\le R$, and $\frac{2s(t-s)}t\le\frac t2$. By
+Chebyshev's inequality the mass of this distribution in $\{|z|\ge\varrho\}$ is at most
+$\frac{dt}2(\varrho-R)^{-2}$.
+\end{proof}
+
+\begin{lemma}\label{gap}
+Let $U\le U'$ be bounded and continuous, $U\not\equiv U'$, and let $U=U'=c$ outside a compact set, with a constant $c$.
+Suppose $\lambda(U)<c$.
+\begin{enumerate}
+\item $\lambda(U)$ is a simple eigenvalue with a positive continuous normalized eigenfunction $\varphi$, and
+$e^{\lambda(U)t}k_U(x,y,t)\to\varphi(x)\varphi(y)$ as $t\to\infty$, uniformly in $x,y\in\R^d$.
+\item $\gamma=\lambda(U')-\lambda(U)$ is positive. For every $R$ there is $T$ with
+$k_{U'}(x,y,t)\le e^{-\gamma t/2}k_U(x,y,t)$ for $|x|,|y|\le R$ and $t\ge T$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The essential spectrum of $H_U$ and of $H_{U'}$ is $[c,\infty)$. So $\lambda(U)$ is an isolated eigenvalue, and it is simple with
+a positive eigenfunction $\varphi$ \cite[Sections XIII.4 and XIII.12]{RS}. We normalize $\varphi$ in $L^2$. Since $\varphi=e^{\lambda(U)/2}e^{-H_U/2}\varphi$ and the
+kernel of $e^{-H_U/2}$ is continuous, positive and at most $C\,p(\cdot,\cdot,\frac12)$, $\varphi$ has a continuous and everywhere positive representative. Let $h_x=k_U(x,\cdot,\frac12)$. The norms $\norm{h_x}_2$
+are bounded uniformly in $x$, since $k_U(\cdot,\cdot,\frac12)\le C\,p(\cdot,\cdot,\frac12)$. For $t>1$,
+\[
+ k_U(x,y,t)=\ip{h_x}{e^{-(t-1)H_U}h_y} .
+\]
+Let $g>0$ be the distance from $\lambda(U)$ to the rest of the spectrum. Then $e^{\lambda(U)(t-1)}e^{-(t-1)H_U}$ differs from the
+projection $\ip{\varphi}{\cdot}\,\varphi$ by an operator of norm at most $e^{-g(t-1)}$. Since $\ip{h_x}{\varphi}=e^{-\lambda(U)/2}\varphi(x)$, we get
+\[
+ \bigl|e^{\lambda(U)t}k_U(x,y,t)-\varphi(x)\varphi(y)\bigr|\le e^{\lambda(U)}\norm{h_x}_2\norm{h_y}_2\,e^{-g(t-1)},
+\]
+and the right side tends to zero uniformly in $x$ and $y$. This proves (1).
+
+We have $\lambda(U')\le c$. If $\lambda(U')=c$ then $\gamma>0$. Otherwise $\lambda(U')$ is an eigenvalue with a positive
+normalized eigenfunction $\psi$, and
+\[
+ \lambda(U)\le\ip{\psi}{H_U\psi}=\lambda(U')-\int(U'-U)\psi^2<\lambda(U').
+\]
+As before, $k_{U'}(x,y,t)\le Ce^{-\lambda(U')t}$ for $t\ge1$. By (1) we have
+$k_U(x,y,t)\ge C^{-1}e^{-\lambda(U)t}$ after enlarging $C$, for $|x|,|y|\le R$ and large $t$. This proves (2).
+\end{proof}
+
+\section{Proof of Theorem~\ref{main}}\label{sec:proof}
+\emph{Test perturbations.} Fix $\eta\in C_c^\infty(B(0,1))$ with $0\le\eta\le1$ and $\eta\not\equiv0$. Let $w_1,w_2,\dots$
+be an enumeration of the functions $r\,\eta((x-q)/r)$ with $q\in\mathbb Q^d$ and $r\in\mathbb Q\cap(0,1]$. If $W\ge0$
+is continuous and nonzero, then $W\ge\delta$ on some ball $B(q,\delta)$ with $q\in\mathbb Q^d$ and rational
+$\delta\in(0,1]$. So $W\ge w_j$ for some $j$.
+
+\emph{One step.} Let $\eps_n=2^{-n}$ and let $\chi\in C^\infty(\R)$ be nonincreasing with $\chi=1$ on $(-\infty,0]$ and
+$\chi=0$ on $[1,\infty)$. Start with $V_0=1$, $r_0=0$ and $R_1=1$. Suppose that $V_{n-1}$ is smooth and radial with
+$0\le V_{n-1}\le1$, and that $V_{n-1}=\eps_{n-1}$ for $|x|\ge r_{n-1}$. Given $R_n\ge r_{n-1}+n$ and $L_n>1$, define
+\[
+ V_n(x)=\begin{cases}
+ V_{n-1}(x),&|x|\le R_n,\\
+ \eps_{n-1}\,\chi(|x|-R_n),&R_n\le|x|\le R_n+L_n,\\
+ \eps_n\,(1-\chi(|x|-R_n-L_n)),&|x|\ge R_n+L_n .
+ \end{cases}
+\]
+This function is smooth and radial with $0\le V_n\le V_{n-1}$, and $V_n=\eps_n$ for $|x|\ge r_n=R_n+L_n+1$. It vanishes for
+$R_n+1\le|x|\le R_n+L_n$. This set contains a ball of diameter $L_n-1$, so $\lambda(V_n)\le\mu(L_n-1)^{-2}$, where $\mu/4$ is
+the first Dirichlet eigenvalue of $-\Delta$ in the unit ball. We choose $L_n$ such that $\lambda(V_n)<\eps_n$.
+
+\emph{Choice of $t_n$.} For $j\le n$ apply Lemma~\ref{gap} with $c=\eps_n$ to the two pairs $V_n\le V_n+w_j$ and
+$V_n-w_j\le V_n$. The bottom of the spectrum for the smaller potential is at most $\lambda(V_n)<\eps_n$ in both cases. Let
+$\gamma_n>0$ be the smallest of these $2n$ gaps. So for all large $t$, all $|x|,|y|\le n$ and all $j\le n$,
+\begin{equation}\label{stage}
+ k_{V_n+w_j}(x,y,t)\le e^{-\gamma_nt/2}k_{V_n}(x,y,t),\qquad
+ k_{V_n}(x,y,t)\le e^{-\gamma_nt/2}k_{V_n-w_j}(x,y,t).
+\end{equation}
+Choose $t_n\ge n$ such that \eqref{stage} holds at $t=t_n$, $\omega(t_n)\le\gamma_n/4$ and
+$\gamma_nt_n\ge4\log2$. Then
+\begin{equation}\label{two}
+ 2e^{-\gamma_nt_n/2}\le e^{-\omega(t_n)t_n}.
+\end{equation}
+
+\emph{Choice of $R_{n+1}$.} Let $m_n$ be the minimum of $k_{V_n+w_j}(x,y,t_n)$ over $j\le n$ and $|x|,|y|\le n$. These are finitely many
+continuous positive functions on a compact set, so $m_n>0$. Choose
+$R_{n+1}\ge r_n+n+1$ so large that
+$d\,t_n^2\,p(x,y,t_n)\le2(R_{n+1}-n)^2m_n$ for all $x,y$.
+
+\emph{The limit.} Let $V=\lim V_n$. Then $V=V_n$ on $B(0,R_{n+1})$ and $0\le V\le V_n\le1$. So $V$ is smooth and
+radial, and $V=1$ near the origin. For $R_n\le|x|\le R_{n+1}$ we have $V\le\eps_{n-1}$, and there the
+derivatives of $V$ of order $k$ are at most $C_k\eps_{n-1}$. So $V$ and its derivatives tend to zero at infinity.
+
+Let $|x|,|y|\le n$ and $j\le n$. By Lemma~\ref{local} with $\varrho=R_{n+1}$ and the choice of $R_{n+1}$,
+\begin{equation}\label{keep}
+ k_{V+w_j}\le k_{V_n+w_j}+m_n\le2k_{V_n+w_j},\qquad k_V\le k_{V_n}+m_n\le2k_{V_n}\qquad\text{at }(x,y,t_n).
+\end{equation}
+Here we used $m_n\le k_{V_n+w_j}\le k_{V_n}$.
+
+Let $W\ge0$ and $R$ be as in the theorem. Take $j$ with $w_j\le W$ and $n\ge\max(j,R)$. At $(x,y,t_n)$ with
+$|x|,|y|\le R$, the monotonicity of the kernels, \eqref{keep}, \eqref{stage} and \eqref{two} give
+\[
+ k_{V+W}\le k_{V+w_j}\le2k_{V_n+w_j}\le2e^{-\gamma_nt_n/2}k_{V_n}\le e^{-\omega(t_n)t_n}k_{V_n}\le e^{-\omega(t_n)t_n}k_V .
+\]
+If $W\le0$, take $j$ with $w_j\le-W$. In the same way
+\[
+ k_V\le2k_{V_n}\le2e^{-\gamma_nt_n/2}k_{V_n-w_j}\le e^{-\omega(t_n)t_n}k_{V-w_j}\le e^{-\omega(t_n)t_n}k_{V+W} ,
+\]
+since $V+W\le V-w_j\le V_n-w_j$. \qed
+
+\emph{Failure of doubling.} Let $\omega(t)=(1+t)^{-1/2}$. Take $j$ such that $w_j$ is supported in the unit ball, where $V_n=1$. For $n\ge j$ we have
+$V_n-w_j\ge0$ and hence $\gamma_n\le\lambda(V_n)-\lambda(V_n-w_j)\le\lambda(V_n)$. So
+$\lambda(V_n)t_n\ge\gamma_nt_n\ge4\omega(t_n)t_n\to\infty$. By the spectral theorem and \eqref{keep}, for every $x$ and all large $n$,
+\[
+ k_V(x,x,t_n)\le2k_{V_n}(x,x,t_n)\le2e^{-\lambda(V_n)t_n/2}k_{V_n}(x,x,\tfrac{t_n}2)\le2e^{-\lambda(V_n)t_n/2}k_V(x,x,\tfrac{t_n}2).
+\]
+So \eqref{doubling} fails at every point.
+
+\section{Proof of Theorem~\ref{davies}}
+\emph{Reduction to $d=1$.} If $v$ is as claimed for $d=1$, let $V(x)=v(x_1)$. Then
+$k_V(x,y,t)=k_v(x_1,y_1,t)\,p'(x',y',t)$ with the free kernel $p'$ in the other $d-1$ variables. So the quotient in the
+theorem is the same as for $v$. The spectrum is $[0,\infty)$, and $H_V$ is subcritical because $V\ge0$ is not
+identically zero. Now let $d=1$.
+
+\emph{Construction.} Let $\eps_n$ and $\chi$ be as above, $V_0=1$ and $r_0=0$. The well at stage $n$ lies on the right if $n$ is odd and on
+the left if $n$ is even. Let $V_{n-1}=\eps_{n-1}$ for $|x|\ge r_{n-1}$, let $R_n\ge r_{n-1}+n+4$ and $L_n>1$, and put $r_n=R_n+L_n+1$. For odd $n$ put $V_n=V_{n-1}$ on
+$[-R_n,R_n]$ and
+\[
+ V_n(x)=\begin{cases}
+ \eps_n+(\eps_{n-1}-\eps_n)\,\chi(-x-R_n),&x\le-R_n,\\
+ \eps_{n-1}\,\chi(x-R_n),&R_n\le x\le R_n+L_n,\\
+ \eps_n\,(1-\chi(x-R_n-L_n)),&x\ge R_n+L_n .
+ \end{cases}
+\]
+For even $n$ keep $V_n=V_{n-1}$ on $[-R_n,R_n]$ and use the reflected definition outside. As before $0\le V_n\le V_{n-1}$ is smooth, $V_n=\eps_n$ for $|x|\ge r_n$, and
+$\lambda_n=\lambda(V_n)\le\pi^2(L_n-1)^{-2}$. We take $R_1=5$. So all $V_n$ equal $1$ on $[-4,4]$.
+
+\emph{Claim.} Let $n$ be odd. If $L_n$ is large enough, depending on $V_{n-1}$ and $R_n$, then $\lambda_n\le\eps_n/2$ and the
+ground state $\varphi_n$ of $H_{V_n}$ satisfies $\varphi_n(1)\ge e\,\varphi_n(-1)$.
+
+On $(-\infty,0]$ the potential $V_n$ does not depend on $L_n$, and it equals $\eps_n$ for $x\le-r$ with $r=R_n+1$. There
+$\varphi_n$ is a multiple of $e^{\kappa x}$ with $\kappa=(\eps_n-\lambda_n)^{1/2}$, because it is square integrable. For
+$0\le\lambda\le\eps_n/2$ let $f_\lambda$ solve
+\[
+ f''=(V_n-\lambda)f\quad\text{on }[-r,0],\qquad f(-r)=1,\qquad f'(-r)=(\eps_n-\lambda)^{1/2}.
+\]
+Then $\varphi_n$ is a multiple of $f_{\lambda_n}$ on $[-r,0]$. For $\lambda=0$ we have $f_0''=V_nf_0\ge0$ as long as $f_0>0$. So $f_0$ is convex
+and $f_0'\ge\eps_n^{1/2}$ on $[-r,0]$. By continuous dependence $f_\lambda'>0$ on $[-r,0]$ for all small $\lambda$. Since $\lambda_n\to0$ as
+$L_n\to\infty$, we get $\varphi_n'(-4)>0$ for large $L_n$, and we may assume $\lambda_n\le\frac14$. On $[-4,1]$ the function
+$q=\varphi_n'/\varphi_n$ satisfies $q'=1-\lambda_n-q^2\ge\frac34-q^2$ and $q(-4)>0$. With $a=\frac{\sqrt3}2$ comparison gives
+$q(x)\ge a\tanh(a(x+4))\ge a\tanh(3a)>\frac12$ for $-1\le x\le1$. So
+$\log(\varphi_n(1)/\varphi_n(-1))=\int_{-1}^1q\,dx\ge1$, which proves the claim. On $[-R_n,R_n]$ the proof uses only that $V_{n-1}$ is nonnegative, independent of $L_n$, and equal to $1$ on $[-4,4]$.
+For even $n$ the reflected potential $V_n(-x)$ has the form above with the inner part $V_{n-1}(-x)$, and its ground state is $\varphi_n(-x)$. So $\varphi_n(-1)\ge e\,\varphi_n(1)$ for even $n$.
+We choose every $L_n$ in this way.
+
+\emph{Conclusion.} Let $Q_n(t)=k_{V_n}(1,1,t)/k_{V_n}(-1,-1,t)$. By Lemma~\ref{gap}(1),
+\[
+ \lim_{t\to\infty}Q_n(t)=\frac{\varphi_n(1)^2}{\varphi_n(-1)^2},
+\]
+which is at least $e^2$ for odd $n$ and at most $e^{-2}$ for even $n$. Choose $t_n\ge n$ with
+$Q_n(t_n)\ge(1-\frac1n)e^2$ for odd $n$ and $Q_n(t_n)^{-1}\ge(1-\frac1n)e^2$ for even $n$. Let $m_n>0$ be the smaller of
+the numbers $k_{V_n}(1,1,t_n)$ and $k_{V_n}(-1,-1,t_n)$. By Lemma~\ref{local} we can choose $R_{n+1}\ge r_n+n+5$ so large that all later changes together alter these two numbers by at most $m_n/n$. Then
+\[
+ k_{V_n}(\pm1,\pm1,t_n)\le k_V(\pm1,\pm1,t_n)\le(1+\tfrac1n)\,k_{V_n}(\pm1,\pm1,t_n)
+\]
+for $V=\lim V_n$, with equal signs in each kernel. As before $V$ is smooth with values in $[0,1]$ and tends to zero at infinity, so
+$\sigma(H_V)=[0,\infty)$. The quotient $k_V(1,1,t_n)/k_V(-1,-1,t_n)$ is at least $e^2(n-1)/(n+1)$ for odd $n\ge3$ and at
+most $e^{-2}(n+1)/(n-1)$ for even $n$. \qed
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{AIM} S.~Brunton, M.~J.~Colbrook, M.~V.~de~Hoop, G.~Stepaniants, A.~Townsend and R.~Ward, \emph{AIM --- Open Applied
+Problems}, Problem 742, \href{https://github.com/MColbrook/AIM/blob/HEAD/problems/742-uniform-heat-kernel-comparison-after-compact-lower-order-perturbations.md}{github.com/MColbrook/AIM}, accessed 29 December 2026.
+\bibitem{Da} E.~B.~Davies, \emph{Non-Gaussian aspects of heat kernel behaviour}, J. London Math. Soc. (2)
+\textbf{55} (1997), 105--125.
+\bibitem{FKP} M.~Fraas, D.~Krej\v ci\v r\'ik and Y.~Pinchover, \emph{On some strong ratio limit theorems for heat
+kernels}, Discrete Contin. Dyn. Syst. \textbf{28} (2010), 495--509,
+\href{https://arxiv.org/abs/0912.4337}{arXiv:0912.4337}.
+\bibitem{GP} D.~Ganguly and Y.~Pinchover, \emph{On the equivalence of heat kernels of second-order parabolic
+operators}, J. Anal. Math. \textbf{140} (2020), 549--589,
+\href{https://arxiv.org/abs/1606.08601}{arXiv:1606.08601}.
+\bibitem{J} K.~Jin, \emph{A smooth counterexample to critical--subcritical heat-kernel comparison}, manuscript,
+15 October 2026, \href{https://github.com/MColbrook/AIM/pull/147}{github.com/MColbrook/AIM/pull/147}.
+\bibitem{K} G.~Kozma, \emph{A graph counterexample to Davies' conjecture}, Rev. Mat. Iberoam. \textbf{30} (2014),
+1--12, \href{https://arxiv.org/abs/1111.4593}{arXiv:1111.4593}.
+\bibitem{Li} B.~Li, \emph{A two-ended warped product manifold does not satisfy the strong ratio limit property},
+\href{https://arxiv.org/abs/2611.39394}{arXiv:2611.39394} (2026).
+\bibitem{P89} Y.~Pinchover, \emph{Criticality and ground states for second-order elliptic equations}, J. Differential
+Equations \textbf{80} (1989), 237--250.
+\bibitem{P} Y.~Pinchover, \emph{Some aspects of large time behavior of the heat kernel: an overview with perspectives}, in:
+Mathematical Physics, Spectral Theory and Stochastic Analysis, Oper. Theory Adv. Appl. \textbf{232},
+Birkh\"auser, 2013, 299--339, \href{https://arxiv.org/abs/1209.0665}{arXiv:1209.0665}.
+\bibitem{RS} M.~Reed and B.~Simon, \emph{Methods of modern mathematical physics IV: Analysis of operators}, Academic
+Press, 1978.
+\end{thebibliography}
+
+\end{document}
