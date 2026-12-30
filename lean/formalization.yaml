@@ -1,0 +1,114 @@
+version: v0.4
+project:
+  name: >-
+    Heat kernel inequivalence under compact perturbations and oscillation of diagonal ratios
+  description: >-
+    Three conditional Lean theorems for Euclidean Schrödinger heat kernels. Kernel, spectral and
+    variational results are typed hypotheses. The operators and this general analytic theory are not
+    constructed here. In every positive dimension, for any positive rate tending to zero, a single
+    smooth radial potential between zero and one (with all derivatives decaying at infinity and
+    nonzero) and one sequence of positive times tending to infinity give the prescribed loss, for
+    each nonzero continuous compactly supported perturbation W with W >= 0 or W <= 0 and each
+    radius R > 0, for norm(x), norm(y) <= R and all sufficiently large n depending on W and R. The
+    corollary gives inequivalent heat kernels with equal half-line spectra, including an interval
+    of subcritical perturbations around zero and failure of doubling. A second construction gives
+    diagonal ratio upper limit at least exp(2) and lower limit at most exp(-2), with a potential
+    decaying at infinity in dimension one. The two supporting lemmas are proved in the library.
+  authors: [Dave Goel]
+  license: CC-BY-NC-SA-4.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AP, math.SP]
+  msc2020: [35K08, 35J10, 47D08, 35B40]
+sources:
+- title: "The Fraas–Krejčiřík–Pinchover (2010) Heat Kernel Equivalence Conjecture Is False, Even for Equal Spectra"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25770131
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25770131
+  relationship: formalizes
+  note: "Version 1 (edition DOI 10.5281/zenodo.25770132). The comparison includes Theorem 1.1, the existence form of Corollary 1.2 (the general witness implication is also proved in Heat/Corollary.lean) and Theorem 1.3."
+- title: "Some aspects of large time behavior of the heat kernel: an overview with perspectives"
+  authors: [Y. Pinchover]
+  id: "arXiv:1209.0665"
+  type: paper
+  location: https://arxiv.org/abs/1209.0665
+  relationship: background
+  note: "Criticality theory and heat kernels."
+- title: "A two-ended warped product manifold does not satisfy the strong ratio limit property"
+  authors: [B. Li]
+  id: "arXiv:2611.39394"
+  type: paper
+  location: https://arxiv.org/abs/2611.39394
+  relationship: background
+  note: "Prior failure of the strong ratio limit on the line with a bounded potential."
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Heat kernel inequivalence under compact perturbations and oscillation of diagonal ratios
+  abstract: >-
+    Given the general kernel, variational and spectral facts in AnalysisFacts,
+    the proof constructs smooth potentials with arbitrarily distant zero regions.
+    It proves the estimates survive all later changes and applies them to compact
+    perturbations and to ratios of diagonal values. The corollary also assumes GreenFacts.
+    The oscillation example uses regularity of one-dimensional eigenfunctions,
+    GreenFacts on the line and product, and the product laws in TensorLaw.
+status:
+  scope: >-
+    Theorem 1.1, the existence form of Corollary 1.2 and Theorem 1.3 of version 1 are
+    compared (the general witness implication of Corollary 1.2 and Lemmas 2.1 and 2.2 are
+    also proved in the library). All five are conditional on the indicated background
+    results. No construction of the Schrödinger semigroup or global discharge of the
+    general analytic hypotheses is included. See WHAT_TO_READ.md for the exact inputs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Gemini, ChatGPT]
+    tool_setup: "Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Spectra, essential spectra, kernels, forms, semigroups and the relation -Δu = g are parameters
+    related by explicit hypotheses. The normalized eigenvector is represented by a continuous
+    function obtained by heat regularization. The bounds on limsup and liminf are written as
+    frequent inequalities. The proof uses scaled cutoffs, continuous tent tests and linear Riccati
+    barriers.
+review:
+  status: machine-checked
+  reviewers: []
+alignment:
+  namespace: Heat
+  statements:
+  - source: "Theorem 1.1, simultaneous comparison on compact balls for every nonzero continuous compactly supported perturbation of one sign"
+    lean: Heat.simultaneous_separation
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 1.2 (existence form), subcritical operators with identical spectra and inequivalent heat kernels"
+    lean: Heat.equal_spectra
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3, oscillation of the ratio at two diagonal points"
+    lean: Heat.diagonal_oscillation
+    module: RegistryChallenge
+    status: proved
